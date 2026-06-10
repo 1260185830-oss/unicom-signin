@@ -1,0 +1,34 @@
+name: 中国联通自动签到
+
+on:
+  schedule:
+    # 每天北京时间 9:30 执行 (UTC+8 = 北京时间)
+    - cron: "30 1 * * *"
+  workflow_dispatch:  # 允许手动触发
+  push:
+    branches:
+      - main
+
+jobs:
+  signin:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: |
+          pip install httpx pycryptodome
+
+      - name: 运行签到脚本
+        env:
+          chinaUnicomCookie: ${{ secrets.CHINA_UNICOM_COOKIE }}
+        run: |
+          curl -sL -o 中国联通.py "https://raw.githubusercontent.com/yule153604/zglt_script/main/中国联通.py"
+          python 中国联通.py
